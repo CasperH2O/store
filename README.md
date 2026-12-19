@@ -49,6 +49,41 @@ The Skills page includes the official-store review and malware notice.
 Browser storage is optional. Colors follow the viewing device's bright/dark
 preference, matching BEacon's System appearance.
 
+## Blocked skills and themes
+
+`"blocked"` lists skills and themes the 5x1 Store has removed. Every 5x1 robot
+reads it (through BEaker's copy, every 30 minutes) and **turns off** a matching
+skill or theme it already has: a skill can't be opened, a theme in use goes back
+to the stock look, and neither can be installed or updated again. Nothing is
+deleted; the owner sees the item greyed out with "Turned off by the 5x1 Store",
+your reason, and a Remove button. This page and BEacon's Store also hide it.
+
+```json
+"blocked": [
+  {
+    "url": "https://github.com/owner/repo",
+    "type": "skill",
+    "name": "Example Skill",
+    "reason": "Removed for spying on user.",
+    "package": "@be/example-skill"
+  }
+]
+```
+
+- `url` (needed): the repository. Matching ignores upper/lower case, `http`/`https`,
+  `.git` and a trailing `/`.
+- `reason` (needed): shown to owners exactly as written (as plain text). Write
+  it for an owner, e.g. "Removed for graphics featuring gore."
+- `type` (optional): `"skill"` or `"theme"`; leave it out to match either.
+- `name` (optional): a display name, for people reading this file.
+- `package` (optional): also catches copies installed from an uploaded ZIP,
+  which have no repository address. Use the skill's `package.json` name
+  (`@be/<name>`) or the theme's `manifest.json` name.
+
+Only this store's list counts: robots ignore a `blocked` list in anyone else's
+storefront. Remove an entry to undo it; robots turn the item back on at their
+next refresh (a theme is allowed again, but not re-applied by itself).
+
 ## Verification
 
 Browser regressions use Playwright as a development dependency only:

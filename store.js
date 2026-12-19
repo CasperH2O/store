@@ -16,6 +16,10 @@
     function parseCatalog(data) {
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid storefront manifest');
         const out = [];
+        // Store-blocked items (see README) are never shown, even if still listed. GitHub owner/repo is case-insensitive.
+        const key = u => (u.hostname.toLowerCase() === 'github.com' ? 'https://github.com' + u.pathname.toLowerCase() : u.href.replace(/^http:/, 'https:')).replace(/(\.git)?\/?$/, '');
+        const blocked = (Array.isArray(data.blocked) ? data.blocked : []).filter(b => b && typeof b.url === 'string' && safeUrl(b.url))
+            .map(b => ({type: b.type, url: key(safeUrl(b.url))}));
         ['themes', 'skills'].forEach(section => {
             const list = data[section] || []; if (!Array.isArray(list)) throw new Error(section + ' must be an array');
             for (let i = 0; i < list.length; i++) {
@@ -30,6 +34,7 @@
                 const url = safeUrl(item.url, new URL('manifest.json', location.href));
                 if (!url) throw new Error('Invalid URL for ' + (name || 'store entry'));
                 if (url.hostname.toLowerCase() === 'github.com') url.protocol = 'https:';
+                if (blocked.some(b => b.url === key(url) && (!b.type || b.type + 's' === section))) continue;
                 if (!out.some(e => e.section === section && e.url === url.href)) out.push({name:name || 'Untitled',section,url:url.href,burnInWarning:item.burnInWarning === true});
             }
             if (out.filter(e => e.section === section).length > 100) throw new Error('Too many ' + section + ' entries');

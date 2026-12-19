@@ -100,6 +100,11 @@ const server=http.createServer((req,res)=>{
   // BEaker down: the Store still loads, from store.5x1.com and GitHub.
   beakerDown=true;await page.evaluate(()=>localStorage.clear());await page.reload();await page.waitForFunction(()=>document.querySelector('#store-status').textContent==='4 themes');
   assert((await page.locator('.store-description').nth(1).textContent()).includes('First description paragraph.'));beakerDown=false;
+  // Blocked entries disappear even while still listed; URL case/.git/http don't matter, and a skill block leaves a theme alone.
+  catalog.blocked=[{url:'HTTP://GitHub.com/Example/New.git/',type:'theme',reason:'Removed for graphics featuring gore.'},{url:'https://github.com/example/demo',type:'skill',reason:'x'}];
+  await page.evaluate(()=>window.__storeRefresh());await page.waitForFunction(()=>document.querySelector('#store-status').textContent==='3 themes');
+  assert(!(await names()).includes('New Theme'));assert((await names()).includes('Demo'));delete catalog.blocked;
+  await page.evaluate(()=>window.__storeRefresh());await page.waitForFunction(()=>document.querySelector('#store-status').textContent==='4 themes');
   catalog={themes:[{name:'Unsafe',url:'javascript:alert(1)'}],skills:[]};await page.evaluate(()=>window.__storeRefresh());
   await page.waitForFunction(()=>document.querySelector('#store-status').textContent.includes('Invalid URL'));
   assert.strictEqual(await page.locator('#store-themes .store-card').count(),4);
